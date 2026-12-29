@@ -1,0 +1,17 @@
+name: 버그
+description: 기대와 다르게 동작하는 문제
+labels: ["bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 결과와 기대한 결과
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 방법
+      description: 재현하지 못했으면 그렇게 적고 로그를 붙인다. 비밀값은 지운다
+    validations:
+      required: true
