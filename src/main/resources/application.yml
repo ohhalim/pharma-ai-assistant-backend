@@ -1,0 +1,15 @@
+# 모든 환경 공통. 접속 정보는 여기 두지 않는다.
+# 로컬은 application-local.yml, 그 외 환경은 SPRING_DATASOURCE_URL 같은 환경변수로 넣는다.
+spring:
+  application:
+    name: pharma-ai-assistant
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
