@@ -77,10 +77,10 @@ Spring Security는 3단계에서 넣는다. 먼저 넣으면 모든 API가 막�
 **할 일**
 
 - `TestcontainersConfiguration`의 이미지 태그 `latest`를 `postgres:18`, `neo4j:5.26.35`로 고정
-- `compose.yaml`: PostgreSQL, Neo4j. 데이터 볼륨과 상태 확인(healthcheck) 포함
+- `compose.yaml`: PostgreSQL, Neo4j. 데이터 볼륨과 상태 확인(healthcheck) 포함. PostgreSQL은 컴퓨터에 이미 설치된 것과 겹치지 않게 5433 포트로 연다
 - `.env.example`, `.gitignore`(`.env`, `data/`)
 - 공통 오류 응답(`ProblemDetail`), 요청 ID를 로그에 남기기
-- GitHub Actions: PR마다 `./gradlew test`
+- GitHub Actions: PR마다 브랜치 이름 확인과 `./gradlew test`. 자동 배포(CD)는 배포할 서버가 정해진 뒤 만든다
 - `main`에 첫 커밋 후 `dev` 브랜치 생성
 
 **패키지 구조 [제안]**

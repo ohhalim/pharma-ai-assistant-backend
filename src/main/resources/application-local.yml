@@ -1,0 +1,13 @@
+# ./gradlew bootRun이 켜는 프로필. 기본값은 compose.yaml과 같다.
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/${POSTGRES_DB:pharma}
+    username: ${POSTGRES_USER:pharma}
+    password: ${POSTGRES_PASSWORD:pharma_local}
+  neo4j:
+    uri: bolt://localhost:${NEO4J_BOLT_PORT:7687}
+    authentication:
+      username: neo4j
+      password: ${NEO4J_PASSWORD:pharma_local}
