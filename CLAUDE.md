@@ -29,7 +29,7 @@ Neo4j는 드라이버(`spring-boot-starter-neo4j`)로 Cypher를 직접 쓴다. S
 ## 명령
 
 - 로컬 DB 실행: `docker compose up -d`
-- 앱 실행: `./gradlew bootRun`
+- 앱 실행: `./gradlew bootRun` (`local` 프로필이 켜진다)
 - 테스트: `./gradlew test` (Docker가 켜져 있어야 한다)
 
 실제 명령이 달라지면 이 목록을 고친다.
@@ -55,7 +55,8 @@ Neo4j는 드라이버(`spring-boot-starter-neo4j`)로 Cypher를 직접 쓴다. S
 
 ## 일하는 방식
 
-- 브랜치: `feature/*` → `dev` → `main`. PR은 `dev`로 연다. 병합은 하림이 한다.
+- 브랜치: `<type>/<이슈번호>/<키워드>` → `dev` → `main`. PR은 `dev`로 연다. 병합은 하림이 한다. 자세한 규칙은 `.github/BRANCH_WORKFLOW.md`에 있다.
+- 지식그래프와 채팅은 하림이 처음 다루는 기능이라 설계와 코딩을 하림이 먼저 한다. AI는 질문, 힌트, 리뷰를 맡고, 하림이 요청할 때만 코드를 대신 쓴다.
 - PR 하나는 한 가지 일만 담는다. 설명에는 무엇을, 왜, 어떻게 확인했는지를 적는다.
 - 구현 전에 방법이 둘 이상이면 차이와 추천을 짧게 말하고 하림의 결정을 받는다.
 - `docs/PLAN.md`에서 [확인] 표시가 붙은 항목은 확인 결과를 문서에 적은 뒤 구현한다.
