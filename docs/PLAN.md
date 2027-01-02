@@ -83,7 +83,7 @@ Spring Security는 3단계에서 넣는다. 먼저 넣으면 모든 API가 막�
 - GitHub Actions: PR마다 브랜치 이름 확인과 `./gradlew test`. 자동 배포(CD)는 배포할 서버가 정해진 뒤 만든다
 - `main`에 첫 커밋 후 `dev` 브랜치 생성
 
-**패키지 구조 [제안]**
+**패키지 구조** (2026-12-31 하림 결정: 기능별 폴더 + 레이어드)
 
 ```
 com.pharma.assistant
@@ -94,6 +94,20 @@ com.pharma.assistant
 ├── user         사용자, 역할, 로그인
 └── common       오류, 설정, 시간
 ```
+
+기능 폴더 안은 층으로 나눈다. 필요한 층만 만든다.
+
+| 폴더 | 하는 일 |
+| --- | --- |
+| `controller` | HTTP 요청을 받고 응답을 돌려준다 |
+| `service` | 업무 흐름과 규칙 |
+| `repository` | 우리 DB(PostgreSQL, Neo4j)에 읽고 쓴다 |
+| `client` | 외부 API를 부른다 |
+| `domain` | 위 층들이 주고받는 데이터 |
+
+- 부르는 방향은 `controller → service → repository, client` 하나뿐이다. 층을 건너뛰거나 거꾸로 부르지 않는다.
+- `repository`는 HTTP 상태 코드를 모른다. DB 오류를 409 같은 응답으로 바꾸는 일은 `service`가 한다.
+- 인터페이스는 구현이 둘 이상일 때만 만든다. 지금은 AI 서버 호출(stub, 실제) 하나다.
 
 **완료 기준**: 새로 clone해서 `docker compose up -d`와 `./gradlew bootRun`만으로 `/actuator/health`가 UP이고, CI가 통과한다.
 
@@ -124,8 +138,12 @@ com.pharma.assistant
 
 주의할 점
 
-- 결과표와 기관 목록까지 받으면 응답이 크다. `fields`로 필요한 것만 받는다. 후보: `NCTId, BriefTitle, OverallStatus, WhyStopped, Phase, StudyType, StartDate, CompletionDate, LastUpdatePostDate, LeadSponsorName, LeadSponsorClass, Condition, ConditionMeshId, ConditionMeshTerm, InterventionType, InterventionName, InterventionOtherName, ReferencePMID, ReferenceType`. **[확인]** `pageSize=2`로 불러 필드 이름과 JSON 경로를 확인하고 응답을 테스트용 파일로 저장한다.
-- 전체 레코드를 저장하게 되면 `derivedSection.miscInfoModule`처럼 내용과 무관하게 바뀌는 값이 해시에 섞이지 않는지 확인한다. **[확인]**
+- 결과표와 기관 목록까지 받으면 응답이 크다. `fields`로 필요한 것만 받는다. 후보: `NCTId, BriefTitle, OverallStatus, WhyStopped, Phase, StudyType, StartDate, CompletionDate, LastUpdatePostDate, LeadSponsorName, LeadSponsorClass, Condition, ConditionMeshId, ConditionMeshTerm, InterventionType, InterventionName, InterventionOtherName, ReferencePMID, ReferenceType`. 2026-12-31에 실제로 불러 확인했고 응답은 `src/test/resources/fixtures/clinicaltrials/`에 저장했다.
+  - 임상 번호 `protocolSection.identificationModule.nctId`, 상태와 중단 이유 `protocolSection.statusModule`, 약 `protocolSection.armsInterventionsModule.interventions`, 논문 `protocolSection.referencesModule.references`
+  - `totalCount`는 첫 페이지에만 있다. 값이 없는 항목은 키 자체가 빠지기도 한다
+  - 1,000건 표본에서 시작일은 324건이 `2015-01`처럼 월까지만 있고 9건은 없다. 갱신일은 모두 일까지 있다
+  - 약 이름 한 칸에 `Neoadjuvant Cisplatin, nab-paclitaxel`처럼 약이 여러 개 들어 있기도 하다. 이름만으로 잇지 않는다
+- `fields`로 고른 항목만 저장하므로 `derivedSection.miscInfoModule`처럼 내용과 무관하게 바뀌는 값은 해시에 섞이지 않는다. 전체 레코드를 저장하게 되면 다시 확인한다.
 - 공식 호출 한도를 찾지 못했다. 한 번에 하나씩 부르고, 429와 5xx는 간격을 늘려 재시도한다. `Retry-After`가 있으면 따른다.
 
 #### Open Targets
@@ -141,7 +159,9 @@ com.pharma.assistant
 | `drug_molecule` | 약 노드, 다른 이름 | 공식 저장소 이슈 |
 | `drug_mechanism_of_action` | 약 → 표적 | 26.12 변경 기록 |
 | `clinical_report` | 임상 → 약, 임상 → 질병 | 공식 문서 |
-| `association_overall_direct` | 표적 → 질병 점수 | **추정**. `association_overall_indirect`만 확인됨 |
+| `association_overall_direct` | 표적 → 질병 점수 | 폴더가 있는 것만 확인. 열은 미확인 |
+
+2026-12-31에 위 5개 파일의 열을 확인했다. 결과와 주의할 점은 `docs/notes/open-targets-schema.md`에 있다. `association_overall_direct`는 아직 남았다.
 
 **[확인]** 열 이름은 파일을 열어 `DESCRIBE SELECT * FROM read_parquet('.../*.parquet')`로 확인하고 결과를 `docs/notes/open-targets-schema.md`에 남긴다. 공식 API 코드에서 본 이름은 다음과 같다. 파일과 같다는 보장은 없다.
 
@@ -206,7 +226,7 @@ create index ix_source_record_unsynced
 
 - 같은 수집 작업이 동시에 두 번 도는 것은 `ux_collection_run_running`이 막는다.
 - 앱이 죽어 `RUNNING`으로 남은 행은 시작할 때 `FAILED`로 바꾼다. 서버가 한 대라는 전제다.
-- `content_hash`는 키를 정렬한 JSON의 SHA-256이다. 해시가 같으면 `payload`를 다시 쓰지 않는다.
+- `content_hash`는 키를 정렬한 JSON의 SHA-256이다. 해시가 같으면 행을 전혀 바꾸지 않는다. 그래서 `retrieved_at`은 지금 내용을 처음 받은 시각이다.
 - ClinicalTrials.gov와 PubMed만 이 테이블에 넣는다. Open Targets는 버전별 파일 자체가 원본이다.
 
 **증분 수집 규칙**
