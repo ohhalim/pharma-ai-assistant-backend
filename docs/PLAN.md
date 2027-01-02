@@ -155,7 +155,9 @@ com.pharma.assistant
 | `drug_molecule` | 약 노드, 다른 이름 | 공식 저장소 이슈 |
 | `drug_mechanism_of_action` | 약 → 표적 | 26.12 변경 기록 |
 | `clinical_report` | 임상 → 약, 임상 → 질병 | 공식 문서 |
-| `association_overall_direct` | 표적 → 질병 점수 | **추정**. `association_overall_indirect`만 확인됨 |
+| `association_overall_direct` | 표적 → 질병 점수 | 폴더가 있는 것만 확인. 열은 미확인 |
+
+2026-12-31에 위 5개 파일의 열을 확인했다. 결과와 주의할 점은 `docs/notes/open-targets-schema.md`에 있다. `association_overall_direct`는 아직 남았다.
 
 **[확인]** 열 이름은 파일을 열어 `DESCRIBE SELECT * FROM read_parquet('.../*.parquet')`로 확인하고 결과를 `docs/notes/open-targets-schema.md`에 남긴다. 공식 API 코드에서 본 이름은 다음과 같다. 파일과 같다는 보장은 없다.
 
