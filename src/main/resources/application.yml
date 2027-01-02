@@ -13,3 +13,14 @@ spring:
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "
+
+collection:
+  clinical-trials:
+    base-url: https://clinicaltrials.gov/api/v2
+    scope: nsclc
+    condition: non-small cell lung cancer
+    page-size: 1000
+    connect-timeout: 5s
+    read-timeout: 60s
+    max-attempts: 4
+    initial-backoff: 1s

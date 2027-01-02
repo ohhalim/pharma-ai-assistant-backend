@@ -138,8 +138,12 @@ com.pharma.assistant
 
 주의할 점
 
-- 결과표와 기관 목록까지 받으면 응답이 크다. `fields`로 필요한 것만 받는다. 후보: `NCTId, BriefTitle, OverallStatus, WhyStopped, Phase, StudyType, StartDate, CompletionDate, LastUpdatePostDate, LeadSponsorName, LeadSponsorClass, Condition, ConditionMeshId, ConditionMeshTerm, InterventionType, InterventionName, InterventionOtherName, ReferencePMID, ReferenceType`. **[확인]** `pageSize=2`로 불러 필드 이름과 JSON 경로를 확인하고 응답을 테스트용 파일로 저장한다.
-- 전체 레코드를 저장하게 되면 `derivedSection.miscInfoModule`처럼 내용과 무관하게 바뀌는 값이 해시에 섞이지 않는지 확인한다. **[확인]**
+- 결과표와 기관 목록까지 받으면 응답이 크다. `fields`로 필요한 것만 받는다. 후보: `NCTId, BriefTitle, OverallStatus, WhyStopped, Phase, StudyType, StartDate, CompletionDate, LastUpdatePostDate, LeadSponsorName, LeadSponsorClass, Condition, ConditionMeshId, ConditionMeshTerm, InterventionType, InterventionName, InterventionOtherName, ReferencePMID, ReferenceType`. 2026-12-31에 실제로 불러 확인했고 응답은 `src/test/resources/fixtures/clinicaltrials/`에 저장했다.
+  - 임상 번호 `protocolSection.identificationModule.nctId`, 상태와 중단 이유 `protocolSection.statusModule`, 약 `protocolSection.armsInterventionsModule.interventions`, 논문 `protocolSection.referencesModule.references`
+  - `totalCount`는 첫 페이지에만 있다. 값이 없는 항목은 키 자체가 빠지기도 한다
+  - 1,000건 표본에서 시작일은 324건이 `2015-01`처럼 월까지만 있고 9건은 없다. 갱신일은 모두 일까지 있다
+  - 약 이름 한 칸에 `Neoadjuvant Cisplatin, nab-paclitaxel`처럼 약이 여러 개 들어 있기도 하다. 이름만으로 잇지 않는다
+- `fields`로 고른 항목만 저장하므로 `derivedSection.miscInfoModule`처럼 내용과 무관하게 바뀌는 값은 해시에 섞이지 않는다. 전체 레코드를 저장하게 되면 다시 확인한다.
 - 공식 호출 한도를 찾지 못했다. 한 번에 하나씩 부르고, 429와 5xx는 간격을 늘려 재시도한다. `Retry-After`가 있으면 따른다.
 
 #### Open Targets
