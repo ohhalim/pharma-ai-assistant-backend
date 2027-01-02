@@ -83,7 +83,7 @@ Spring Security는 3단계에서 넣는다. 먼저 넣으면 모든 API가 막�
 - GitHub Actions: PR마다 브랜치 이름 확인과 `./gradlew test`. 자동 배포(CD)는 배포할 서버가 정해진 뒤 만든다
 - `main`에 첫 커밋 후 `dev` 브랜치 생성
 
-**패키지 구조 [제안]**
+**패키지 구조** (2026-12-31 하림 결정: 기능별 폴더 + 레이어드)
 
 ```
 com.pharma.assistant
@@ -94,6 +94,20 @@ com.pharma.assistant
 ├── user         사용자, 역할, 로그인
 └── common       오류, 설정, 시간
 ```
+
+기능 폴더 안은 층으로 나눈다. 필요한 층만 만든다.
+
+| 폴더 | 하는 일 |
+| --- | --- |
+| `controller` | HTTP 요청을 받고 응답을 돌려준다 |
+| `service` | 업무 흐름과 규칙 |
+| `repository` | 우리 DB(PostgreSQL, Neo4j)에 읽고 쓴다 |
+| `client` | 외부 API를 부른다 |
+| `domain` | 위 층들이 주고받는 데이터 |
+
+- 부르는 방향은 `controller → service → repository, client` 하나뿐이다. 층을 건너뛰거나 거꾸로 부르지 않는다.
+- `repository`는 HTTP 상태 코드를 모른다. DB 오류를 409 같은 응답으로 바꾸는 일은 `service`가 한다.
+- 인터페이스는 구현이 둘 이상일 때만 만든다. 지금은 AI 서버 호출(stub, 실제) 하나다.
 
 **완료 기준**: 새로 clone해서 `docker compose up -d`와 `./gradlew bootRun`만으로 `/actuator/health`가 UP이고, CI가 통과한다.
 
