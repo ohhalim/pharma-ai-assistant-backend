@@ -222,7 +222,7 @@ create index ix_source_record_unsynced
 
 - 같은 수집 작업이 동시에 두 번 도는 것은 `ux_collection_run_running`이 막는다.
 - 앱이 죽어 `RUNNING`으로 남은 행은 시작할 때 `FAILED`로 바꾼다. 서버가 한 대라는 전제다.
-- `content_hash`는 키를 정렬한 JSON의 SHA-256이다. 해시가 같으면 `payload`를 다시 쓰지 않는다.
+- `content_hash`는 키를 정렬한 JSON의 SHA-256이다. 해시가 같으면 행을 전혀 바꾸지 않는다. 그래서 `retrieved_at`은 지금 내용을 처음 받은 시각이다.
 - ClinicalTrials.gov와 PubMed만 이 테이블에 넣는다. Open Targets는 버전별 파일 자체가 원본이다.
 
 **증분 수집 규칙**
